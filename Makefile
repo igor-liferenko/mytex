@@ -5,8 +5,8 @@ all:
 	@sed -n 's/.*PKFONTS=/rm -rf /e' dvips
 # begin cleanup
 	@find $(TEX)/TeXinputs -type l -exec rm {} \;
-	@find $(TEX)/TeXfonts -type l ! -name trip.tfm -exec rm {} \;
 	@find $(MF)/MFinputs -type l -exec rm {} \;
+	@find $(TEX)/TeXfonts -type l ! -name trip.tfm -exec rm {} \;
 	@find $(TEX)/TeXformats -name '*.fmt' ! -name plain.fmt -exec rm {} \;
 # end cleanup
 	@ln -s ~/cweb/cwebmac.tex $(TEX)/TeXinputs
@@ -20,9 +20,9 @@ all:
 	@find MFinputs -name '*.mf' -exec ln -s $(PWD)/{} $(MF)/MFinputs \;
 	@cd MFinputs/tfm; for i in *.mf; do mf '\mode=localfont; batchmode; input '$$i >/dev/null || exit; done
 	@find TeXfonts MFinputs -name '*.tfm' -exec ln -s $(PWD)/{} $(TEX)/TeXfonts \;
-	@sed '/preloaded/b;/cmmi/b;/cmsy/b;/cmex/b;/^%/b;s/=c/=o/' $(TEX)/plain.tex >plain.tex
-	@ln -sf $(TEX)/hyphen.tex; ln -sf TeXformats/hyph-ru.tex
-	@for i in 10pt 12pt 14pt 17pt; do \
-	  cat TeXformats/тех.tex TeXformats/$$i.tex $(TEX)/paper+origin.tex >$$i.tex; \
-	  $(TEX)/initex "$$i \dump" >/dev/null && mv $$i.fmt $(TEX)/TeXformats; rm $$i.tex; done
-	@rm plain.tex hyphen.tex hyph-ru.tex
+	@sed '/preloaded/b;/cmmi/b;/cmsy/b;/cmex/b;/^%/b;s/=c/=o/' $(TEX)/plain.tex >TeXformats/plain.tex
+	@sed -i 's%\\input %&$(shell echo $(TEX))/%' TeXformats/plain.tex
+	@cd TeXformats; for i in 10pt 12pt 14pt 17pt; do \
+	  $(TEX)/initex "$$i \input $(shell echo $(TEX))/paper+origin \dump" >/dev/null && \
+	  mv $$i.fmt $(TEX)/TeXformats; done
+	@rm TeXformats/plain.tex
