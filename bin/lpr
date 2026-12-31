@@ -1,6 +1,6 @@
 #!/bin/sh
 
-# This script is called by viewer (viewer must use lpr for printing).
+# This script is called by viewer.
 
 [ $# != 2 ] && exit 1; [ $1 != none ] && [ $1 != long ] && [ $1 != short ] && exit 1
 
